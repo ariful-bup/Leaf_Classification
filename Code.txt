@@ -14,7 +14,7 @@ from tqdm import tqdm
 from scipy.optimize import minimize
 import random
 
-out_dir = r"C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+out_dir = r"C:/Users/admin/Desktop/Arif/Arif_Leaf_paper2/Code1/"
 os.makedirs(out_dir, exist_ok=True)
 
 
@@ -247,6 +247,7 @@ plt.title('Ensemble Confusion Matrix')
 plt.tight_layout()
 plt.savefig(os.path.join(out_dir, 'ensemble_confusion_matrix.png'), dpi=300)
 plt.show()
+
 
 
 
