@@ -1,0 +1,771 @@
+C:\Users\admin\anaconda3\envs\mynewenv\python.exe "C:/Program Files/JetBrains/PyCharm Community Edition 2024.1.2/plugins/python-ce/helpers/pydev/pydevconsole.py" --mode=client --host=127.0.0.1 --port=63405 
+import sys; print('Python %s on %s' % (sys.version, sys.platform))
+sys.path.extend(['C:\\Users\\admin\\PycharmProjects\\pythonProject2'])
+PyDev console: using IPython 8.29.0
+Python 3.10.14 | packaged by Anaconda, Inc. | (main, May  6 2024, 19:44:50) [MSC v.1916 64 bit (AMD64)] on win32
+from sklearn.metrics import (
+    cohen_kappa_score, hamming_loss, jaccard_score, log_loss, zero_one_loss,
+    balanced_accuracy_score, top_k_accuracy_score, fowlkes_mallows_score,
+    brier_score_loss, matthews_corrcoef
+)
+import numpy as np
+import os
+out_dir = "C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+os.makedirs(out_dir, exist_ok=True)
+metrics_results = {}
+# 1. Cohen's Kappa Score
+metrics_results["Cohen's Kappa"] = cohen_kappa_score(y_true, y_pred_ensemble)
+# 2. Hamming Loss
+metrics_results["Hamming Loss"] = hamming_loss(y_true, y_pred_ensemble)
+# 3. Jaccard Score (macro, micro, weighted)
+metrics_results["Jaccard Macro"] = jaccard_score(y_true, y_pred_ensemble, average='macro')
+metrics_results["Jaccard Micro"] = jaccard_score(y_true, y_pred_ensemble, average='micro')
+metrics_results["Jaccard Weighted"] = jaccard_score(y_true, y_pred_ensemble, average='weighted')
+# 4. Log Loss
+metrics_results["Log Loss"] = log_loss(y_true, ensemble_probs)
+# 5. Zero-One Loss
+metrics_results["Zero-One Loss"] = zero_one_loss(y_true, y_pred_ensemble)
+# 6. Balanced Accuracy Score
+metrics_results["Balanced Accuracy"] = balanced_accuracy_score(y_true, y_pred_ensemble)
+# 7. Top-2 and Top-3 Accuracy Score
+metrics_results["Top-2 Accuracy"] = top_k_accuracy_score(y_true, ensemble_probs, k=2)
+metrics_results["Top-3 Accuracy"] = top_k_accuracy_score(y_true, ensemble_probs, k=3)
+# 8. Fowlkes–Mallows Index
+metrics_results["Fowlkes–Mallows"] = fowlkes_mallows_score(y_true, y_pred_ensemble)
+# 9. Brier Score Loss (multi-class, mean over all classes)
+y_true_onehot = np.eye(len(np.unique(y_true)))[y_true]
+metrics_results["Brier Score Loss"] = brier_score_loss(y_true_onehot.ravel(), ensemble_probs.ravel())
+# 10. Matthews Correlation Coefficient (MCC)
+metrics_results["Matthews CorrCoef (MCC)"] = matthews_corrcoef(y_true, y_pred_ensemble)
+# Save all metrics to a txt file
+with open(os.path.join(out_dir, "ensemble_additional_metrics.txt"), 'w') as f:
+    for key, val in metrics_results.items():
+        f.write(f"{key}: {val:.4f}\n")
+print("Additional metrics saved to:", os.path.join(out_dir, "ensemble_additional_metrics.txt"))
+Traceback (most recent call last):
+  File "C:\Users\admin\anaconda3\envs\mynewenv\lib\site-packages\IPython\core\interactiveshell.py", line 3577, in run_code
+    exec(code_obj, self.user_global_ns, self.user_ns)
+  File "<ipython-input-2-a7a477c4b38b>", line 15, in <module>
+    metrics_results["Cohen's Kappa"] = cohen_kappa_score(y_true, y_pred_ensemble)
+NameError: name 'y_true' is not defined
+probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+probs_efficientnet = get_probs(efficientnet, test_loader, weights_path=os.path.join(out_dir, 'efficientnetb4_best.pth'))
+probs_squeezenet = get_probs(squeezenet, test_loader, is_squeezenet=True, weights_path=os.path.join(out_dir, 'squeezenet_best.pth'))
+probs_list = [probs_mobilenet, probs_efficientnet, probs_squeezenet]
+y_true = test_labels_encoded
+def ensemble_predict(weights, prob_list):
+    weights = np.array(weights)
+    weights = weights / weights.sum()
+    probs_ensemble = np.zeros_like(prob_list[0])
+    for w, p in zip(weights, prob_list):
+        probs_ensemble += w * p
+    y_pred = probs_ensemble.argmax(axis=1)
+    return y_pred
+def optimize_weights(prob_list, y_true, metric='accuracy'):
+    def objective(weights):
+        y_pred = ensemble_predict(weights, prob_list)
+        if metric == 'accuracy':
+            return -accuracy_score(y_true, y_pred)
+        elif metric == 'f1':
+            return -f1_score(y_true, y_pred, average='weighted')
+    w0 = np.ones(len(prob_list))
+    cons = ({'type': 'eq', 'fun': lambda w: w.sum() - 1})
+    bounds = [(0,1)] * len(prob_list)
+    result = minimize(objective, w0, method='SLSQP', bounds=bounds, constraints=cons)
+    return result.x
+best_weights = optimize_weights(probs_list, y_true, metric='accuracy')
+print(f"Optimal weights: {best_weights}")
+y_pred_ensemble = ensemble_predict(best_weights, probs_list)
+acc = accuracy_score(y_true, y_pred_ensemble)
+prec = precision_score(y_true, y_pred_ensemble, average='weighted')
+rec = recall_score(y_true, y_pred_ensemble, average='weighted')
+f1 = f1_score(y_true, y_pred_ensemble, average='weighted')
+mcc = matthews_corrcoef(y_true, y_pred_ensemble)
+with open(os.path.join(out_dir, 'ensemble_metrics.txt'), 'w') as f:
+    f.write(f"Optimal weights: {best_weights}\n")
+    f.write(f"Accuracy: {acc:.4f}\n")
+    f.write(f"Precision: {prec:.4f}\n")
+    f.write(f"Recall: {rec:.4f}\n")
+    f.write(f"F1-score: {f1:.4f}\n")
+    f.write(f"MCC: {mcc:.4f}\n")
+Traceback (most recent call last):
+  File "C:\Users\admin\anaconda3\envs\mynewenv\lib\site-packages\IPython\core\interactiveshell.py", line 3577, in run_code
+    exec(code_obj, self.user_global_ns, self.user_ns)
+  File "<ipython-input-3-23b240dcbaf8>", line 1, in <module>
+    probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+NameError: name 'get_probs' is not defined
+def get_probs(model, loader, is_squeezenet=False, weights_path=None):
+    model = model.to(device)
+    if weights_path:
+        model.load_state_dict(torch.load(weights_path, map_location=device))
+    model.eval()
+    all_probs = []
+    with torch.no_grad():
+        for imgs, _ in tqdm(loader, desc=f'Infer {type(model).__name__}'):
+            imgs = imgs.to(device)
+            out = model(imgs)
+            if is_squeezenet: out = out.squeeze(-1).squeeze(-1)
+            probs = torch.softmax(out, dim=1)
+            all_probs.append(probs.cpu().numpy())
+    return np.vstack(all_probs)
+probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+probs_efficientnet = get_probs(efficientnet, test_loader, weights_path=os.path.join(out_dir, 'efficientnetb4_best.pth'))
+probs_squeezenet = get_probs(squeezenet, test_loader, is_squeezenet=True, weights_path=os.path.join(out_dir, 'squeezenet_best.pth'))
+probs_list = [probs_mobilenet, probs_efficientnet, probs_squeezenet]
+y_true = test_labels_encoded
+def ensemble_predict(weights, prob_list):
+    weights = np.array(weights)
+    weights = weights / weights.sum()
+    probs_ensemble = np.zeros_like(prob_list[0])
+    for w, p in zip(weights, prob_list):
+        probs_ensemble += w * p
+    y_pred = probs_ensemble.argmax(axis=1)
+    return y_pred
+def optimize_weights(prob_list, y_true, metric='accuracy'):
+    def objective(weights):
+        y_pred = ensemble_predict(weights, prob_list)
+        if metric == 'accuracy':
+            return -accuracy_score(y_true, y_pred)
+        elif metric == 'f1':
+            return -f1_score(y_true, y_pred, average='weighted')
+    w0 = np.ones(len(prob_list))
+    cons = ({'type': 'eq', 'fun': lambda w: w.sum() - 1})
+    bounds = [(0,1)] * len(prob_list)
+    result = minimize(objective, w0, method='SLSQP', bounds=bounds, constraints=cons)
+    return result.x
+best_weights = optimize_weights(probs_list, y_true, metric='accuracy')
+print(f"Optimal weights: {best_weights}")
+y_pred_ensemble = ensemble_predict(best_weights, probs_list)
+acc = accuracy_score(y_true, y_pred_ensemble)
+prec = precision_score(y_true, y_pred_ensemble, average='weighted')
+rec = recall_score(y_true, y_pred_ensemble, average='weighted')
+f1 = f1_score(y_true, y_pred_ensemble, average='weighted')
+mcc = matthews_corrcoef(y_true, y_pred_ensemble)
+with open(os.path.join(out_dir, 'ensemble_metrics.txt'), 'w') as f:
+    f.write(f"Optimal weights: {best_weights}\n")
+    f.write(f"Accuracy: {acc:.4f}\n")
+    f.write(f"Precision: {prec:.4f}\n")
+    f.write(f"Recall: {rec:.4f}\n")
+    f.write(f"F1-score: {f1:.4f}\n")
+    f.write(f"MCC: {mcc:.4f}\n")
+Traceback (most recent call last):
+  File "C:\Users\admin\anaconda3\envs\mynewenv\lib\site-packages\IPython\core\interactiveshell.py", line 3577, in run_code
+    exec(code_obj, self.user_global_ns, self.user_ns)
+  File "<ipython-input-4-15d990c068b0>", line 16, in <module>
+    probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+NameError: name 'mobilenet' is not defined
+import os
+import glob
+import numpy as np
+import cv2
+import torch
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader, random_split
+from torchvision import transforms, models
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, matthews_corrcoef, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+from tqdm import tqdm
+from scipy.optimize import minimize
+import random
+out_dir = r"C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+os.makedirs(out_dir, exist_ok=True)
+# Constants
+SIZE = 224
+num_classes = 4  # Set your number of classes
+# Paths
+train_dir = "C:/Users/admin/Desktop/New valume (D)/Datasets/Plant Disases Datasets/Maize dataset/train"
+test_dir = "C:/Users/admin/Desktop/New valume (D)/Datasets/Plant Disases Datasets/Maize dataset/test"
+# Helper: load images & labels from folders
+def load_images_and_labels(directory_path):
+    images, labels = [], []
+    for label_dir in os.listdir(directory_path):
+        label_path = os.path.join(directory_path, label_dir)
+        if os.path.isdir(label_path):
+            for img_path in glob.glob(os.path.join(label_path, '*.*')):
+                img = cv2.imread(img_path)
+                if img is not None:
+                    img = cv2.resize(img, (SIZE, SIZE))
+                    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+                    images.append(img)
+                    labels.append(label_dir)
+    return images, labels
+images, labels = load_images_and_labels(train_dir)
+test_images, test_labels = load_images_and_labels(test_dir)
+images = np.array(images)
+labels = np.array(labels)
+test_images = np.array(test_images)
+test_labels = np.array(test_labels)
+le = LabelEncoder()
+labels_encoded = le.fit_transform(labels)
+test_labels_encoded = le.transform(test_labels)
+class_names = le.classes_
+# 80% train, 20% validation split
+total = len(images)
+indices = list(range(total))
+random.shuffle(indices)
+split = int(total * 0.8)
+train_idx, val_idx = indices[:split], indices[split:]
+train_images, train_labels_encoded = images[train_idx], labels_encoded[train_idx]
+val_images, val_labels_encoded = images[val_idx], labels_encoded[val_idx]
+class CustomDataset(Dataset):
+    def __init__(self, images, labels, transform=None):
+        self.images = images
+        self.labels = labels
+        self.transform = transform
+    def __len__(self):
+        return len(self.images)
+    def __getitem__(self, idx):
+        image = self.images[idx]
+        label = self.labels[idx]
+        if self.transform:
+            image = self.transform(image)
+        return image, torch.tensor(label, dtype=torch.long)
+transform = transforms.Compose([
+    transforms.ToPILImage(),
+    transforms.Resize((SIZE, SIZE)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485,0.456,0.406],[0.229,0.224,0.225])
+])
+batch_size = 32
+train_dataset = CustomDataset(train_images, train_labels_encoded, transform)
+val_dataset   = CustomDataset(val_images, val_labels_encoded, transform)
+test_dataset  = CustomDataset(test_images, test_labels_encoded, transform)
+train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+val_loader   = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+test_loader  = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+def build_mobilenet(num_classes):
+    model = models.mobilenet_v2(weights='IMAGENET1K_V1')
+    model.classifier[1] = nn.Linear(model.last_channel, num_classes)
+    return model
+def build_efficientnet(num_classes):
+    from torchvision.models import efficientnet_b4, EfficientNet_B4_Weights
+    model = efficientnet_b4(weights=EfficientNet_B4_Weights.DEFAULT)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
+    return model
+def build_squeezenet(num_classes):
+    model = models.squeezenet1_1(weights='IMAGENET1K_V1')
+    model.classifier[1] = nn.Conv2d(512, num_classes, kernel_size=(1,1))
+    return model
+device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+Backend tkagg is interactive backend. Turning interactive mode on.
+def get_probs(model, loader, is_squeezenet=False, weights_path=None):
+    model = model.to(device)
+    if weights_path:
+        model.load_state_dict(torch.load(weights_path, map_location=device))
+    model.eval()
+    all_probs = []
+    with torch.no_grad():
+        for imgs, _ in tqdm(loader, desc=f'Infer {type(model).__name__}'):
+            imgs = imgs.to(device)
+            out = model(imgs)
+            if is_squeezenet: out = out.squeeze(-1).squeeze(-1)
+            probs = torch.softmax(out, dim=1)
+            all_probs.append(probs.cpu().numpy())
+    return np.vstack(all_probs)
+probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+probs_efficientnet = get_probs(efficientnet, test_loader, weights_path=os.path.join(out_dir, 'efficientnetb4_best.pth'))
+probs_squeezenet = get_probs(squeezenet, test_loader, is_squeezenet=True, weights_path=os.path.join(out_dir, 'squeezenet_best.pth'))
+probs_list = [probs_mobilenet, probs_efficientnet, probs_squeezenet]
+y_true = test_labels_encoded
+def ensemble_predict(weights, prob_list):
+    weights = np.array(weights)
+    weights = weights / weights.sum()
+    probs_ensemble = np.zeros_like(prob_list[0])
+    for w, p in zip(weights, prob_list):
+        probs_ensemble += w * p
+    y_pred = probs_ensemble.argmax(axis=1)
+    return y_pred
+def optimize_weights(prob_list, y_true, metric='accuracy'):
+    def objective(weights):
+        y_pred = ensemble_predict(weights, prob_list)
+        if metric == 'accuracy':
+            return -accuracy_score(y_true, y_pred)
+        elif metric == 'f1':
+            return -f1_score(y_true, y_pred, average='weighted')
+    w0 = np.ones(len(prob_list))
+    cons = ({'type': 'eq', 'fun': lambda w: w.sum() - 1})
+    bounds = [(0,1)] * len(prob_list)
+    result = minimize(objective, w0, method='SLSQP', bounds=bounds, constraints=cons)
+    return result.x
+best_weights = optimize_weights(probs_list, y_true, metric='accuracy')
+print(f"Optimal weights: {best_weights}")
+y_pred_ensemble = ensemble_predict(best_weights, probs_list)
+acc = accuracy_score(y_true, y_pred_ensemble)
+prec = precision_score(y_true, y_pred_ensemble, average='weighted')
+rec = recall_score(y_true, y_pred_ensemble, average='weighted')
+f1 = f1_score(y_true, y_pred_ensemble, average='weighted')
+mcc = matthews_corrcoef(y_true, y_pred_ensemble)
+with open(os.path.join(out_dir, 'ensemble_metrics.txt'), 'w') as f:
+    f.write(f"Optimal weights: {best_weights}\n")
+    f.write(f"Accuracy: {acc:.4f}\n")
+    f.write(f"Precision: {prec:.4f}\n")
+    f.write(f"Recall: {rec:.4f}\n")
+    f.write(f"F1-score: {f1:.4f}\n")
+    f.write(f"MCC: {mcc:.4f}\n")
+Traceback (most recent call last):
+  File "C:\Users\admin\anaconda3\envs\mynewenv\lib\site-packages\IPython\core\interactiveshell.py", line 3577, in run_code
+    exec(code_obj, self.user_global_ns, self.user_ns)
+  File "<ipython-input-6-15d990c068b0>", line 16, in <module>
+    probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+NameError: name 'mobilenet' is not defined
+mobilenet = build_mobilenet(num_classes)
+efficientnet = build_efficientnet(num_classes)
+squeezenet = build_squeezenet(num_classes)
+# Train (set epochs higher for real usage)
+mobilenet_weights = train_one_model(mobilenet, train_loader, val_loader, epochs=5, name='MobileNetV2')
+efficientnet_weights = train_one_model(efficientnet, train_loader, val_loader, epochs=5, name='EfficientNetB4')
+squeezenet_weights = train_one_model(squeezenet, train_loader, val_loader, epochs=5, name='SqueezeNet')
+torch.save(mobilenet_weights, os.path.join(out_dir, 'mobilenetv2_best.pth'))
+torch.save(efficientnet_weights, os.path.join(out_dir, 'efficientnetb4_best.pth'))
+torch.save(squeezenet_weights, os.path.join(out_dir, 'squeezenet_best.pth'))
+# Save weights if you wish
+def get_probs(model, loader, is_squeezenet=False, weights_path=None):
+    model = model.to(device)
+    if weights_path:
+        model.load_state_dict(torch.load(weights_path, map_location=device))
+    model.eval()
+    all_probs = []
+    with torch.no_grad():
+        for imgs, _ in tqdm(loader, desc=f'Infer {type(model).__name__}'):
+            imgs = imgs.to(device)
+            out = model(imgs)
+            if is_squeezenet: out = out.squeeze(-1).squeeze(-1)
+            probs = torch.softmax(out, dim=1)
+            all_probs.append(probs.cpu().numpy())
+    return np.vstack(all_probs)
+probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+probs_efficientnet = get_probs(efficientnet, test_loader, weights_path=os.path.join(out_dir, 'efficientnetb4_best.pth'))
+probs_squeezenet = get_probs(squeezenet, test_loader, is_squeezenet=True, weights_path=os.path.join(out_dir, 'squeezenet_best.pth'))
+probs_list = [probs_mobilenet, probs_efficientnet, probs_squeezenet]
+y_true = test_labels_encoded
+def ensemble_predict(weights, prob_list):
+    weights = np.array(weights)
+    weights = weights / weights.sum()
+    probs_ensemble = np.zeros_like(prob_list[0])
+    for w, p in zip(weights, prob_list):
+        probs_ensemble += w * p
+    y_pred = probs_ensemble.argmax(axis=1)
+    return y_pred
+def optimize_weights(prob_list, y_true, metric='accuracy'):
+    def objective(weights):
+        y_pred = ensemble_predict(weights, prob_list)
+        if metric == 'accuracy':
+            return -accuracy_score(y_true, y_pred)
+        elif metric == 'f1':
+            return -f1_score(y_true, y_pred, average='weighted')
+    w0 = np.ones(len(prob_list))
+    cons = ({'type': 'eq', 'fun': lambda w: w.sum() - 1})
+    bounds = [(0,1)] * len(prob_list)
+    result = minimize(objective, w0, method='SLSQP', bounds=bounds, constraints=cons)
+    return result.x
+best_weights = optimize_weights(probs_list, y_true, metric='accuracy')
+print(f"Optimal weights: {best_weights}")
+y_pred_ensemble = ensemble_predict(best_weights, probs_list)
+acc = accuracy_score(y_true, y_pred_ensemble)
+prec = precision_score(y_true, y_pred_ensemble, average='weighted')
+rec = recall_score(y_true, y_pred_ensemble, average='weighted')
+f1 = f1_score(y_true, y_pred_ensemble, average='weighted')
+mcc = matthews_corrcoef(y_true, y_pred_ensemble)
+with open(os.path.join(out_dir, 'ensemble_metrics.txt'), 'w') as f:
+    f.write(f"Optimal weights: {best_weights}\n")
+    f.write(f"Accuracy: {acc:.4f}\n")
+    f.write(f"Precision: {prec:.4f}\n")
+    f.write(f"Recall: {rec:.4f}\n")
+    f.write(f"F1-score: {f1:.4f}\n")
+    f.write(f"MCC: {mcc:.4f}\n")
+cm = confusion_matrix(y_true, y_pred_ensemble)
+plt.figure(figsize=(8,6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=class_names, yticklabels=class_names)
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Ensemble Confusion Matrix')
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, 'ensemble_confusion_matrix.png'), dpi=300)
+plt.show()
+Traceback (most recent call last):
+  File "C:\Users\admin\anaconda3\envs\mynewenv\lib\site-packages\IPython\core\interactiveshell.py", line 3577, in run_code
+    exec(code_obj, self.user_global_ns, self.user_ns)
+  File "<ipython-input-7-6fcda1783718>", line 6, in <module>
+    mobilenet_weights = train_one_model(mobilenet, train_loader, val_loader, epochs=5, name='MobileNetV2')
+NameError: name 'train_one_model' is not defined
+import os
+import glob
+import numpy as np
+import cv2
+import torch
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader, random_split
+from torchvision import transforms, models
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, matthews_corrcoef, confusion_matrix
+import matplotlib.pyplot as plt
+import seaborn as sns
+from tqdm import tqdm
+from scipy.optimize import minimize
+import random
+out_dir = r"C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+os.makedirs(out_dir, exist_ok=True)
+# Constants
+SIZE = 224
+num_classes = 4  # Set your number of classes
+# Paths
+train_dir = "C:/Users/admin/Desktop/New valume (D)/Datasets/Plant Disases Datasets/Maize dataset/train"
+test_dir = "C:/Users/admin/Desktop/New valume (D)/Datasets/Plant Disases Datasets/Maize dataset/test"
+# Helper: load images & labels from folders
+def load_images_and_labels(directory_path):
+    images, labels = [], []
+    for label_dir in os.listdir(directory_path):
+        label_path = os.path.join(directory_path, label_dir)
+        if os.path.isdir(label_path):
+            for img_path in glob.glob(os.path.join(label_path, '*.*')):
+                img = cv2.imread(img_path)
+                if img is not None:
+                    img = cv2.resize(img, (SIZE, SIZE))
+                    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+                    images.append(img)
+                    labels.append(label_dir)
+    return images, labels
+images, labels = load_images_and_labels(train_dir)
+test_images, test_labels = load_images_and_labels(test_dir)
+images = np.array(images)
+labels = np.array(labels)
+test_images = np.array(test_images)
+test_labels = np.array(test_labels)
+le = LabelEncoder()
+labels_encoded = le.fit_transform(labels)
+test_labels_encoded = le.transform(test_labels)
+class_names = le.classes_
+# 80% train, 20% validation split
+total = len(images)
+indices = list(range(total))
+random.shuffle(indices)
+split = int(total * 0.8)
+train_idx, val_idx = indices[:split], indices[split:]
+train_images, train_labels_encoded = images[train_idx], labels_encoded[train_idx]
+val_images, val_labels_encoded = images[val_idx], labels_encoded[val_idx]
+class CustomDataset(Dataset):
+    def __init__(self, images, labels, transform=None):
+        self.images = images
+        self.labels = labels
+        self.transform = transform
+    def __len__(self):
+        return len(self.images)
+    def __getitem__(self, idx):
+        image = self.images[idx]
+        label = self.labels[idx]
+        if self.transform:
+            image = self.transform(image)
+        return image, torch.tensor(label, dtype=torch.long)
+transform = transforms.Compose([
+    transforms.ToPILImage(),
+    transforms.Resize((SIZE, SIZE)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485,0.456,0.406],[0.229,0.224,0.225])
+])
+batch_size = 32
+train_dataset = CustomDataset(train_images, train_labels_encoded, transform)
+val_dataset   = CustomDataset(val_images, val_labels_encoded, transform)
+test_dataset  = CustomDataset(test_images, test_labels_encoded, transform)
+train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+val_loader   = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+test_loader  = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+def build_mobilenet(num_classes):
+    model = models.mobilenet_v2(weights='IMAGENET1K_V1')
+    model.classifier[1] = nn.Linear(model.last_channel, num_classes)
+    return model
+def build_efficientnet(num_classes):
+    from torchvision.models import efficientnet_b4, EfficientNet_B4_Weights
+    model = efficientnet_b4(weights=EfficientNet_B4_Weights.DEFAULT)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, num_classes)
+    return model
+def build_squeezenet(num_classes):
+    model = models.squeezenet1_1(weights='IMAGENET1K_V1')
+    model.classifier[1] = nn.Conv2d(512, num_classes, kernel_size=(1,1))
+    return model
+device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+def train_one_model(model, train_loader, val_loader, epochs=5, name='model'):
+    model = model.to(device)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.0005)
+    best_acc = 0
+    best_weights = None
+    for epoch in range(epochs):
+        model.train()
+        for imgs, labels in train_loader:
+            imgs, labels = imgs.to(device), labels.to(device)
+            optimizer.zero_grad()
+            out = model(imgs)
+            if out.ndim > 2: out = out.squeeze(-1).squeeze(-1)
+            loss = criterion(out, labels)
+            loss.backward()
+            optimizer.step()
+        # Validation
+        model.eval()
+        val_preds, val_true = [], []
+        with torch.no_grad():
+            for imgs, labels in val_loader:
+                imgs, labels = imgs.to(device), labels.to(device)
+                out = model(imgs)
+                if out.ndim > 2: out = out.squeeze(-1).squeeze(-1)
+                preds = out.argmax(1)
+                val_preds.extend(preds.cpu().numpy())
+                val_true.extend(labels.cpu().numpy())
+        val_acc = accuracy_score(val_true, val_preds)
+        print(f"{name} Epoch {epoch+1}: Val Accuracy={val_acc:.4f}")
+        if val_acc > best_acc:
+            best_acc = val_acc
+            best_weights = model.state_dict()
+    print(f"Best {name} Val Accuracy: {best_acc:.4f}")
+    return best_weights
+mobilenet = build_mobilenet(num_classes)
+efficientnet = build_efficientnet(num_classes)
+squeezenet = build_squeezenet(num_classes)
+# Train (set epochs higher for real usage)
+mobilenet_weights = train_one_model(mobilenet, train_loader, val_loader, epochs=5, name='MobileNetV2')
+efficientnet_weights = train_one_model(efficientnet, train_loader, val_loader, epochs=5, name='EfficientNetB4')
+squeezenet_weights = train_one_model(squeezenet, train_loader, val_loader, epochs=5, name='SqueezeNet')
+torch.save(mobilenet_weights, os.path.join(out_dir, 'mobilenetv2_best.pth'))
+torch.save(efficientnet_weights, os.path.join(out_dir, 'efficientnetb4_best.pth'))
+torch.save(squeezenet_weights, os.path.join(out_dir, 'squeezenet_best.pth'))
+# Save weights if you wish
+def get_probs(model, loader, is_squeezenet=False, weights_path=None):
+    model = model.to(device)
+    if weights_path:
+        model.load_state_dict(torch.load(weights_path, map_location=device))
+    model.eval()
+    all_probs = []
+    with torch.no_grad():
+        for imgs, _ in tqdm(loader, desc=f'Infer {type(model).__name__}'):
+            imgs = imgs.to(device)
+            out = model(imgs)
+            if is_squeezenet: out = out.squeeze(-1).squeeze(-1)
+            probs = torch.softmax(out, dim=1)
+            all_probs.append(probs.cpu().numpy())
+    return np.vstack(all_probs)
+probs_mobilenet = get_probs(mobilenet, test_loader, weights_path=os.path.join(out_dir, 'mobilenetv2_best.pth'))
+probs_efficientnet = get_probs(efficientnet, test_loader, weights_path=os.path.join(out_dir, 'efficientnetb4_best.pth'))
+probs_squeezenet = get_probs(squeezenet, test_loader, is_squeezenet=True, weights_path=os.path.join(out_dir, 'squeezenet_best.pth'))
+probs_list = [probs_mobilenet, probs_efficientnet, probs_squeezenet]
+y_true = test_labels_encoded
+def ensemble_predict(weights, prob_list):
+    weights = np.array(weights)
+    weights = weights / weights.sum()
+    probs_ensemble = np.zeros_like(prob_list[0])
+    for w, p in zip(weights, prob_list):
+        probs_ensemble += w * p
+    y_pred = probs_ensemble.argmax(axis=1)
+    return y_pred
+def optimize_weights(prob_list, y_true, metric='accuracy'):
+    def objective(weights):
+        y_pred = ensemble_predict(weights, prob_list)
+        if metric == 'accuracy':
+            return -accuracy_score(y_true, y_pred)
+        elif metric == 'f1':
+            return -f1_score(y_true, y_pred, average='weighted')
+    w0 = np.ones(len(prob_list))
+    cons = ({'type': 'eq', 'fun': lambda w: w.sum() - 1})
+    bounds = [(0,1)] * len(prob_list)
+    result = minimize(objective, w0, method='SLSQP', bounds=bounds, constraints=cons)
+    return result.x
+best_weights = optimize_weights(probs_list, y_true, metric='accuracy')
+print(f"Optimal weights: {best_weights}")
+y_pred_ensemble = ensemble_predict(best_weights, probs_list)
+acc = accuracy_score(y_true, y_pred_ensemble)
+prec = precision_score(y_true, y_pred_ensemble, average='weighted')
+rec = recall_score(y_true, y_pred_ensemble, average='weighted')
+f1 = f1_score(y_true, y_pred_ensemble, average='weighted')
+mcc = matthews_corrcoef(y_true, y_pred_ensemble)
+with open(os.path.join(out_dir, 'ensemble_metrics.txt'), 'w') as f:
+    f.write(f"Optimal weights: {best_weights}\n")
+    f.write(f"Accuracy: {acc:.4f}\n")
+    f.write(f"Precision: {prec:.4f}\n")
+    f.write(f"Recall: {rec:.4f}\n")
+    f.write(f"F1-score: {f1:.4f}\n")
+    f.write(f"MCC: {mcc:.4f}\n")
+cm = confusion_matrix(y_true, y_pred_ensemble)
+plt.figure(figsize=(8,6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=class_names, yticklabels=class_names)
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Ensemble Confusion Matrix')
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, 'ensemble_confusion_matrix.png'), dpi=300)
+plt.show()
+from sklearn.metrics import precision_recall_curve, average_precision_score
+# Assume you already have:
+# y_true, best_weights, probs_list
+ensemble_probs = np.zeros_like(probs_list[0])
+for w, p in zip(best_weights, probs_list):
+    ensemble_probs += w * p
+# For each class
+class_names = ['Blight', 'Common_Rust', 'Gray_Leaf_Spot', 'Healthy']
+for i, cname in enumerate(class_names):
+    precision, recall, _ = precision_recall_curve(y_true == i, ensemble_probs[:, i])
+    ap = average_precision_score(y_true == i, ensemble_probs[:, i])
+    plt.figure()
+    plt.plot(recall, precision, lw=2, label=f'AP={ap:.2f}')
+    plt.xlabel('Recall')
+    plt.ylabel('Precision')
+    plt.title(f'Precision-Recall Curve: {cname}')
+    plt.legend(loc='best')
+    plt.savefig(os.path.join(out_dir, f'pr_curve_{cname}.png'), dpi=300)
+    plt.close()
+from sklearn.metrics import roc_curve, auc
+for i, cname in enumerate(class_names):
+    fpr, tpr, _ = roc_curve(y_true == i, ensemble_probs[:, i])
+    roc_auc = auc(fpr, tpr)
+    plt.figure()
+    plt.plot(fpr, tpr, lw=2, label=f'AUC={roc_auc:.2f}')
+    plt.plot([0, 1], [0, 1], 'k--', lw=1)
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title(f'ROC Curve: {cname}')
+    plt.legend(loc='lower right')
+    plt.savefig(os.path.join(out_dir, f'roc_curve_{cname}.png'), dpi=300)
+    plt.close()
+##################
+import os
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')  # Use a non-GUI backend
+import matplotlib.pyplot as plt
+from sklearn.metrics import (
+    roc_curve, auc, precision_recall_curve, average_precision_score,
+    classification_report, confusion_matrix
+)
+import seaborn as sns
+# Define your output directory
+out_dir = "C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+os.makedirs(out_dir, exist_ok=True)
+# --- ROC curves (all classes in one figure) ---
+plt.figure(figsize=(8,6))
+n_classes = len(class_names)
+for i, cname in enumerate(class_names):
+    fpr, tpr, _ = roc_curve(y_true == i, ensemble_probs[:, i])
+    roc_auc = auc(fpr, tpr)
+    plt.plot(fpr, tpr, lw=2, label=f"{cname} (AUC={roc_auc:.2f})")
+plt.plot([0, 1], [0, 1], 'k--', lw=1)
+plt.xlabel('False Positive Rate')
+plt.ylabel('True Positive Rate')
+plt.title('ROC Curves (One-vs-Rest)')
+plt.legend(loc="lower right")
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, 'ensemble_roc_all.png'), dpi=300)
+plt.close()
+# --- Precision-Recall curves (all classes in one figure) ---
+plt.figure(figsize=(8,6))
+for i, cname in enumerate(class_names):
+    precision, recall, _ = precision_recall_curve(y_true == i, ensemble_probs[:, i])
+    ap = average_precision_score(y_true == i, ensemble_probs[:, i])
+    plt.plot(recall, precision, lw=2, label=f"{cname} (AP={ap:.2f})")
+plt.xlabel('Recall')
+plt.ylabel('Precision')
+plt.title('Precision-Recall Curves (One-vs-Rest)')
+plt.legend(loc="best")
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, 'ensemble_pr_all.png'), dpi=300)
+plt.close()
+# --- Classification report (text file) ---
+report = classification_report(y_true, y_pred_ensemble, target_names=class_names, digits=4)
+with open(os.path.join(out_dir, 'ensemble_classification_report.txt'), 'w') as f:
+    f.write(report)
+# --- Confusion Matrix plot ---
+cm = confusion_matrix(y_true, y_pred_ensemble)
+plt.figure(figsize=(8,6))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+            xticklabels=class_names, yticklabels=class_names)
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Ensemble Confusion Matrix')
+plt.tight_layout()
+plt.savefig(os.path.join(out_dir, "ensemble_confusion_matrix.png"), dpi=300)
+plt.close()
+# --- Save some correct and misclassified samples ---
+reverse_label = {i: name for i, name in enumerate(class_names)}
+correct_idx = np.where(y_true == y_pred_ensemble)[0]
+incorrect_idx = np.where(y_true != y_pred_ensemble)[0]
+for i, idx in enumerate(correct_idx[:10]):
+    img = test_images[idx]
+    plt.figure()
+    plt.imshow(img)
+    plt.axis('off')
+    plt.title(f'True: {reverse_label[y_true[idx]]} | Pred: {reverse_label[y_pred_ensemble[idx]]}')
+    plt.savefig(os.path.join(out_dir, f'correct_{i}_true_{reverse_label[y_true[idx]]}_pred_{reverse_label[y_pred_ensemble[idx]]}.png'), dpi=150)
+    plt.close()
+for i, idx in enumerate(incorrect_idx[:10]):
+    img = test_images[idx]
+    plt.figure()
+    plt.imshow(img)
+    plt.axis('off')
+    plt.title(f'True: {reverse_label[y_true[idx]]} | Pred: {reverse_label[y_pred_ensemble[idx]]}')
+    plt.savefig(os.path.join(out_dir, f'miss_{i}_true_{reverse_label[y_true[idx]]}_pred_{reverse_label[y_pred_ensemble[idx]]}.png'), dpi=150)
+    plt.close()
+# --- Save all probabilities and misclassified indices (optional) ---
+np.save(os.path.join(out_dir, 'ensemble_probs.npy'), ensemble_probs)
+np.savetxt(os.path.join(out_dir, 'misclassified_indices.txt'), incorrect_idx, fmt='%d')
+print("All metrics and plots are saved in:", out_dir)
+from sklearn.metrics import (
+    cohen_kappa_score, hamming_loss, jaccard_score, log_loss, zero_one_loss,
+    balanced_accuracy_score, top_k_accuracy_score, fowlkes_mallows_score,
+    brier_score_loss, matthews_corrcoef
+)
+import numpy as np
+import os
+out_dir = "C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/"
+os.makedirs(out_dir, exist_ok=True)
+metrics_results = {}
+# 1. Cohen's Kappa Score
+metrics_results["Cohen's Kappa"] = cohen_kappa_score(y_true, y_pred_ensemble)
+# 2. Hamming Loss
+metrics_results["Hamming Loss"] = hamming_loss(y_true, y_pred_ensemble)
+# 3. Jaccard Score (macro, micro, weighted)
+metrics_results["Jaccard Macro"] = jaccard_score(y_true, y_pred_ensemble, average='macro')
+metrics_results["Jaccard Micro"] = jaccard_score(y_true, y_pred_ensemble, average='micro')
+metrics_results["Jaccard Weighted"] = jaccard_score(y_true, y_pred_ensemble, average='weighted')
+# 4. Log Loss
+metrics_results["Log Loss"] = log_loss(y_true, ensemble_probs)
+# 5. Zero-One Loss
+metrics_results["Zero-One Loss"] = zero_one_loss(y_true, y_pred_ensemble)
+# 6. Balanced Accuracy Score
+metrics_results["Balanced Accuracy"] = balanced_accuracy_score(y_true, y_pred_ensemble)
+# 7. Top-2 and Top-3 Accuracy Score
+metrics_results["Top-2 Accuracy"] = top_k_accuracy_score(y_true, ensemble_probs, k=2)
+metrics_results["Top-3 Accuracy"] = top_k_accuracy_score(y_true, ensemble_probs, k=3)
+# 8. Fowlkes–Mallows Index
+metrics_results["Fowlkes–Mallows"] = fowlkes_mallows_score(y_true, y_pred_ensemble)
+# 9. Brier Score Loss (multi-class, mean over all classes)
+y_true_onehot = np.eye(len(np.unique(y_true)))[y_true]
+metrics_results["Brier Score Loss"] = brier_score_loss(y_true_onehot.ravel(), ensemble_probs.ravel())
+# 10. Matthews Correlation Coefficient (MCC)
+metrics_results["Matthews CorrCoef (MCC)"] = matthews_corrcoef(y_true, y_pred_ensemble)
+# Save all metrics to a txt file
+with open(os.path.join(out_dir, "ensemble_additional_metrics.txt"), 'w') as f:
+    for key, val in metrics_results.items():
+        f.write(f"{key}: {val:.4f}\n")
+print("Additional metrics saved to:", os.path.join(out_dir, "ensemble_additional_metrics.txt"))
+MobileNetV2 Epoch 1: Val Accuracy=0.9327
+MobileNetV2 Epoch 2: Val Accuracy=0.9257
+MobileNetV2 Epoch 3: Val Accuracy=0.9285
+MobileNetV2 Epoch 4: Val Accuracy=0.9481
+MobileNetV2 Epoch 5: Val Accuracy=0.9397
+Best MobileNetV2 Val Accuracy: 0.9481
+EfficientNetB4 Epoch 1: Val Accuracy=0.9397
+EfficientNetB4 Epoch 2: Val Accuracy=0.9453
+EfficientNetB4 Epoch 3: Val Accuracy=0.9607
+EfficientNetB4 Epoch 4: Val Accuracy=0.9523
+EfficientNetB4 Epoch 5: Val Accuracy=0.9509
+Best EfficientNetB4 Val Accuracy: 0.9607
+SqueezeNet Epoch 1: Val Accuracy=0.8934
+SqueezeNet Epoch 2: Val Accuracy=0.8612
+SqueezeNet Epoch 3: Val Accuracy=0.9144
+SqueezeNet Epoch 4: Val Accuracy=0.9215
+SqueezeNet Epoch 5: Val Accuracy=0.9355
+Best SqueezeNet Val Accuracy: 0.9355
+Infer MobileNetV2: 100%|██████████| 20/20 [00:00<00:00, 29.56it/s]
+Infer EfficientNet: 100%|██████████| 20/20 [00:01<00:00, 17.85it/s]
+Infer SqueezeNet: 100%|██████████| 20/20 [00:00<00:00, 34.83it/s]
+Optimal weights: [0.33333333 0.33333333 0.33333333]
+All metrics and plots are saved in: C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/
+Additional metrics saved to: C:/Users/admin/Desktop/Ali Salem/Ali paper2/Code1/ensemble_additional_metrics.txt

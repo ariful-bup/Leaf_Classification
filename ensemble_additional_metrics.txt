@@ -1,0 +1,13 @@
+Cohen's Kappa: 0.9586
+Hamming Loss: 0.0304
+Jaccard Macro: 0.9307
+Jaccard Micro: 0.9411
+Jaccard Weighted: 0.9429
+Log Loss: 0.0932
+Zero-One Loss: 0.0304
+Balanced Accuracy: 0.9663
+Top-2 Accuracy: 0.9920
+Top-3 Accuracy: 1.0000
+Fowlkes–Mallows: 0.9491
+Brier Score Loss: 0.0120
+Matthews CorrCoef (MCC): 0.9587

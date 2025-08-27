@@ -1,0 +1,6 @@
+Optimal weights: [0.33333333 0.33333333 0.33333333]
+Accuracy: 0.9696
+Precision: 0.9706
+Recall: 0.9696
+F1-score: 0.9699
+MCC: 0.9587
